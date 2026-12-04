@@ -145,6 +145,7 @@ Practised:
 
 ![Windows Failed Login Event](screenshots/02-windows-event-4625.png)
 
+
 Windows Event Viewer showing a failed logon attempt for `InvalidSOCUser`, including failure information and logon type.
 
 ### 2. Wazuh Failed Login Event Details
