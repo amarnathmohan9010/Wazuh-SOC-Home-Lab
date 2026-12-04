@@ -1,6 +1,6 @@
 # 🔐 Wazuh SOC Analyst Home Lab
 
-A hands-on cybersecurity home lab focused on Security Operations Center (SOC) operations, SIEM monitoring, Windows endpoint security, security event analysis and custom threat detection using **Wazuh**.
+A hands-on cybersecurity home lab focused on Security Operations Center (SOC) operations, SIEM monitoring, Windows endpoint security, security event analysis and custom threat detection using **Wazuh SIEM**.
 
 **Project Status:** 🟡 In Progress
 
@@ -17,7 +17,7 @@ A hands-on cybersecurity home lab focused on Security Operations Center (SOC) op
 
 The objective of this project is to build a practical SOC monitoring environment to understand how security events are collected, monitored, analysed and detected using a Security Information and Event Management (SIEM) platform.
 
-The lab simulates an endpoint security monitoring workflow using a Windows 10 endpoint and a Wazuh server.
+This lab simulates a basic security monitoring workflow using a Windows endpoint and a Wazuh server.
 
 ## 🏗️ Lab Architecture
 
@@ -37,6 +37,7 @@ The following diagram illustrates the lab environment and security event monitor
 | Agent Name | win-07 |
 | Agent ID | 002 |
 | Agent Communication | TCP 1514 |
+| Remote Administration | SSH |
 
 ## 🔍 Practical Work Completed
 
@@ -46,7 +47,7 @@ The following diagram illustrates the lab environment and security event monitor
 - Connected a Windows 10 endpoint using Wazuh Agent.
 - Verified endpoint connectivity and agent status.
 - Practised Linux server administration using SSH.
-- Explored Wazuh agent and manager service management.
+- Explored Wazuh manager and agent service management.
 
 ### 2. Windows Security Event Analysis
 
@@ -60,9 +61,9 @@ Investigated the following Windows Security Event IDs:
 
 Generated controlled failed-login activity in the Windows lab environment and investigated the corresponding security events.
 
-### 3. Failed Login Investigation
+### 3. Windows Failed Login Investigation
 
-Investigated Windows Event ID 4625.
+Investigated Windows Security Event ID 4625.
 
 **Observed event details:**
 
@@ -76,28 +77,30 @@ Investigated Windows Event ID 4625.
 | Source Address | ::1 |
 | Status | 0xC000006D |
 | SubStatus | 0xC0000064 |
-| Failure Reason | Unknown username or bad password |
+| Failure Information | Unknown username or bad password |
 
-**Investigation finding:**
+**SOC Investigation Finding:**
 
-The event represents a failed local interactive logon attempt using an unknown username. The source address `::1` is the IPv6 loopback address, indicating a local test rather than evidence of a remote attack.
+The event represents a failed local interactive logon attempt using an unknown username.
+
+The source address `::1` is the IPv6 loopback address. This was a controlled local lab test, not evidence of a remote attacker.
 
 ### 4. Wazuh Event Monitoring
 
 - Explored Wazuh security event data.
 - Investigated Windows authentication events in the Wazuh Alerts index.
 - Analysed agent information and Windows event fields.
-- Explored event timestamps, usernames, logon types and failure information.
+- Examined event timestamps, usernames, logon types and failure information.
 - Learned the difference between collected events, archived events and generated alerts.
 
-### 5. Custom Detection Rules
+### 5. Custom Wazuh Detection Rules
 
 - Explored built-in Windows security detection rules.
 - Studied Wazuh rule hierarchy and severity levels.
 - Created and tested a custom repeated failed-login detection rule.
 - Investigated alert generation and configuration troubleshooting.
 
-Example custom detection rule:
+**Custom Detection Rule Example:**
 
 ```xml
 <rule id="100100" level="12" frequency="6" timeframe="120">
@@ -108,7 +111,18 @@ Example custom detection rule:
 </rule>
 ```
 
-This rule was tested in the lab. It is intended to identify repeated failed-login events for the same target username within the configured time window.
+**Rule explanation:**
+
+| Parameter | Description |
+|---|---|
+| Rule ID | 100100 – Custom rule |
+| Level | 12 – Alert severity |
+| Frequency | 6 matching events |
+| Timeframe | 120 seconds |
+| Parent Rule | 60122 – Windows failed login |
+| Same Field | Target username |
+
+The rule is designed to identify repeated failed-login events for the same target username within the configured time window.
 
 ### 6. Wazuh Threat Hunting Dashboard
 
@@ -123,7 +137,7 @@ One captured dashboard showed:
 | Authentication Failures | 32 |
 | Authentication Success | 2 |
 
-These are dashboard values from the captured lab session, not overall lifetime totals.
+These values represent the captured dashboard view, not lifetime totals.
 
 ### 7. Troubleshooting and Administration
 
@@ -143,34 +157,45 @@ Practised:
 
 ### 1. Windows Security Event ID 4625
 
-![Windows Failed Login Event](https://github.com/amarnathmohan9010/Wazuh-SOC-Home-Lab/blob/main/screenshots/02-windows-event-4625.png.png?raw=true)
+![Windows Event 4625](screenshots/02-windows-event-4625.png.png)
 
+Windows Event Viewer showing a failed login attempt and its authentication failure information.
 
-Windows Event Viewer showing a failed logon attempt for `InvalidSOCUser`, including failure information and logon type.
+### 2. Wazuh Archives – Event Evidence
 
-### 2. Wazuh Failed Login Event Details
+![Wazuh Archives Event](screenshots/03-wazuh-archives-event.png.png)
 
-![Wazuh Failed Login Event Details](screenshots/03-wazuh-failed-login-event-details.png)
-
-Wazuh event details showing the Windows endpoint, target username, authentication information and Event ID 4625.
+Wazuh event investigation evidence from the Windows endpoint.
 
 ### 3. Additional Wazuh Event Evidence
 
-![Wazuh Event Evidence](screenshots/04-wazuh-event-evidence.png)
+![Additional Wazuh Archives](screenshots/05-wazuh-archives-event.png.png)
 
-Additional captured Wazuh event details from the investigation.
+Additional captured Wazuh event information.
 
-### 4. Wazuh Threat Hunting Dashboard
+### 4. Wazuh Event Investigation
 
-![Wazuh Threat Hunting Dashboard](screenshots/05-wazuh-threat-hunting-dashboard.png)
+![Wazuh Event Investigation](screenshots/4-wazuh-archives-event.png.png)
 
-Threat Hunting dashboard showing total events, high-level alerts and authentication activity.
+Further investigation of Windows security event details.
 
-### 5. Additional Wazuh Alert Investigation
+### 5. Custom Brute-Force Alert Evidence
 
-![Wazuh Alert Investigation](screenshots/06-wazuh-alert-investigation.png)
+![Custom Brute Force Alert](screenshots/5-custom-brute-force-alert.png.png)
 
-Additional alert investigation evidence from the Windows endpoint.
+Captured Wazuh dashboard alert evidence during the authentication investigation.
+
+### 6. Additional Custom Alert Evidence
+
+![Additional Custom Alert](screenshots/6-custom-brute-force-alert.png.png)
+
+Additional captured alert and threat hunting information.
+
+### 7. Custom Failed-Login Detection Rule
+
+![Custom Failed Login Rule](screenshots/7-custom-failed-login-rule.png)
+
+Custom Wazuh XML rule configuration for repeated Windows failed-login detection.
 
 ---
 
@@ -189,11 +214,10 @@ Additional alert investigation evidence from the Windows endpoint.
 
 ## 🚀 Future Improvements
 
-- [ ] Capture and document the connected Windows agent overview.
-- [ ] Capture actual `archives.json` event evidence.
-- [ ] Add a screenshot of custom rule ID 100100.
-- [ ] Capture the specific custom rule alert details.
-- [ ] Confirm Windows workstation unlock alert generation.
+- [ ] Capture connected Windows agent overview.
+- [ ] Document actual `archives.json` event evidence.
+- [ ] Verify custom rule ID 100100 alert details.
+- [ ] Complete Windows workstation unlock alert investigation.
 - [ ] Integrate Sysmon for advanced endpoint monitoring.
 - [ ] Monitor Windows process creation.
 - [ ] Implement PowerShell activity monitoring.
@@ -202,6 +226,7 @@ Additional alert investigation evidence from the Windows endpoint.
 - [ ] Integrate Suricata IDS.
 - [ ] Explore threat intelligence integration.
 - [ ] Practise incident investigation and response.
+- [ ] Develop a complete SOC monitoring workflow.
 
 ## 📁 Repository Structure
 
@@ -223,12 +248,13 @@ Wazuh-SOC-Home-Lab/
 │   └── local_rules.xml
 │
 └── screenshots/
-    ├── 01-wazuh-connected-agent.png
-    ├── 02-windows-event-4625.png
-    ├── 03-wazuh-failed-login-event-details.png
-    ├── 04-wazuh-event-evidence.png
-    ├── 05-wazuh-threat-hunting-dashboard.png
-    └── 06-wazuh-alert-investigation.png
+    ├── 02-windows-event-4625.png.png
+    ├── 03-wazuh-archives-event.png.png
+    ├── 05-wazuh-archives-event.png.png
+    ├── 4-wazuh-archives-event.png.png
+    ├── 5-custom-brute-force-alert.png.png
+    ├── 6-custom-brute-force-alert.png.png
+    └── 7-custom-failed-login-rule.png
 ```
 
 ## ⚠️ Disclaimer
