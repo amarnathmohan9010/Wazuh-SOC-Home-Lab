@@ -143,7 +143,7 @@ Practised:
 
 ### 1. Windows Security Event ID 4625
 
-![Windows Failed Login Event](screenshots/02-windows-event-4625.png)
+![Windows Failed Login Event](https://github.com/amarnathmohan9010/Wazuh-SOC-Home-Lab/blob/main/screenshots/02-windows-event-4625.png.png?raw=true)
 
 
 Windows Event Viewer showing a failed logon attempt for `InvalidSOCUser`, including failure information and logon type.
